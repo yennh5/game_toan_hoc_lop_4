@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiểm tra Toán Lớp 4 - Cuối Học Kỳ 2</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f7ff;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .quiz-info {
+            text-align: center;
+            margin-bottom: 30px;
+            font-style: italic;
+            color: #7f8c8d;
+        }
+        .question-card {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            transition: background-color 0.3s;
+        }
+        .question-text {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            color: #2980b9;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        @media (max-width: 600px) {
+            .options { grid-template-columns: 1fr; }
+        }
+        .option {
+            padding: 10px;
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+        .option:hover { background: #eef7ff; }
+        .option input { margin-right: 10px; }
+        
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-top: 30px;
+        }
+        .btn-submit:hover { background: #219150; }
+
+        .result-section {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: #ecf0f1;
+            border-radius: 10px;
+        }
+        .explanation {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            font-size: 0.95em;
+        }
+        .correct { color: #27ae60; font-weight: bold; }
+        .incorrect { color: #e74c3c; font-weight: bold; }
+        .correct-bg { background-color: #d4edda !important; border-color: #c3e6cb !important; }
+        .incorrect-bg { background-color: #f8d7da !important; border-color: #f5c6cb !important; }
+        
+        .math { font-family: "Times New Roman", serif; font-style: italic; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>BÀI KIỂM TRA TOÁN CUỐI KỲ 2 - LỚP 4</h1>
+    <div class="quiz-info">Thời gian làm bài: 60 phút | Số câu hỏi: 40 câu</div>
+    
+    <form id="quiz-form">
+        <div id="questions-container"></div>
+        <button type="button" class="btn-submit" onclick="submitQuiz()">Nộp bài và xem kết quả</button>
+    </form>
+
+    <div id="result-section" class="result-section">
+        <h2 id="score-text"></h2>
+        <p>Bé hãy xem lại các câu trả lời và phần giải thích bên dưới nhé!</p>
+        <button onclick="window.location.reload()" style="padding: 10px 20px; cursor: pointer;">Làm lại bài</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    { q: "Phân số nào sau đây bằng phân số 3/4?", options: ["6/8", "4/3", "3/7", "5/8"], correct: 0, exp: "Chia cả tử và mẫu của 6/8 cho 2 ta được 3/4." },
+    { q: "Rút gọn phân số 15/20 ta được phân số tối giản là:", options: ["1/2", "3/4", "4/5", "5/4"], correct: 1, exp: "Chia cả tử và mẫu cho 5: 15:5 = 3; 20:5 = 4." },
+    { q: "Quy đồng mẫu số hai phân số 1/2 và 1/3, mẫu số chung nhỏ nhất là:", options: ["2", "3", "6", "5"], correct: 2, exp: "Mẫu số chung nhỏ nhất là tích 2 x 3 = 6." },
+    { q: "Kết quả của phép tính 2/5 + 1/5 là:", options: ["3/10", "3/5", "2/25", "1/5"], correct: 1, exp: "Cùng mẫu số, ta cộng tử số: 2 + 1 = 3, giữ nguyên mẫu 5." },
+    { q: "Kết quả của phép tính 7/8 - 3/8 là:", options: ["1/2", "10/8", "4/0", "21/8"], correct: 0, exp: "7/8 - 3/8 = 4/8. Rút gọn 4/8 cho 4 ta được 1/2." },
+    { q: "Kết quả của phép tính 2/3 x 4/5 là:", options: ["8/15", "6/8", "10/12", "8/8"], correct: 0, exp: "Tử nhân tử (2x4=8), mẫu nhân mẫu (3x5=15)." },
+    { q: "Kết quả của phép tính 3/4 : 1/2 là:", options: ["3/8", "3/2", "6/4", "4/6"], correct: 1, exp: "3/4 x 2/1 = 6/4. Rút gọn 6/4 cho 2 được 3/2." },
+    { q: "Phân số lớn nhất trong các phân số 1/2, 2/3, 3/4, 4/5 là:", options: ["1/2", "2/3", "3/4", "4/5"], correct: 3, exp: "4/5 = 0.8; 3/4 = 0.75; 2/3 ≈ 0.66; 1/2 = 0.5. Vậy 4/5 lớn nhất." },
+    { q: "5/6 của 30 là:", options: ["25", "36", "150", "11"], correct: 0, exp: "Lấy 30 chia 6 rồi nhân 5: (30 : 6) x 5 = 25." },
+    { q: "Một hình chữ nhật có chiều dài 4/5 m, chiều rộng 1/2 m. Diện tích là:", options: ["4/10 m²", "2/5 m²", "Cả A và B đều đúng", "13/10 m²"], correct: 2, exp: "4/5 x 1/2 = 4/10. Rút gọn 4/10 = 2/5. Cả hai đều đúng." },
+    { q: "3 tấn 50 kg = ... kg. Số cần điền là:", options: ["350", "3050", "3500", "3005"], correct: 1, exp: "3 tấn = 3000kg. 3000 + 50 = 3050kg." },
+    { q: "5 m² 4 dm² = ... dm². Số cần điền là:", options: ["54", "504", "540", "5004"], correct: 1, exp: "1 m² = 100 dm². 5 m² = 500 dm². 500 + 4 = 504 dm²." },
+    { q: "Thế kỷ XXI (21) bắt đầu từ năm nào?", options: ["2000", "2001", "2100", "2010"], correct: 1, exp: "Thế kỷ 21 tính từ năm 2001 đến hết năm 2100." },
+    { q: "Hình bình hành có độ dài đáy 15cm, chiều cao 10cm. Diện tích là:", options: ["150 cm²", "75 cm²", "50 cm²", "25 cm²"], correct: 0, exp: "Diện tích = Đáy x Chiều cao = 15 x 10 = 150 cm²." },
+    { q: "Hình thoi có độ dài hai đường chéo là 8cm và 6cm. Diện tích là:", options: ["48 cm²", "24 cm²", "14 cm²", "28 cm²"], correct: 1, exp: "Diện tích = (Tích 2 đường chéo) : 2 = (8 x 6) : 2 = 24 cm²." },
+    { q: "Trung bình cộng của 15, 25 và 35 là:", options: ["20", "25", "30", "75"], correct: 1, exp: "(15 + 25 + 35) : 3 = 75 : 3 = 25." },
+    { q: "Tổng của hai số là 100, hiệu là 20. Số lớn là:", options: ["60", "80", "40", "120"], correct: 0, exp: "Số lớn = (Tổng + Hiệu) : 2 = (100 + 20) : 2 = 60." },
+    { q: "Tổng của hai số là 100, hiệu là 20. Số bé là:", options: ["60", "80", "40", "120"], correct: 2, exp: "Số bé = (Tổng - Hiệu) : 2 = (100 - 20) : 2 = 40." },
+    { q: "Lớp 4A có 35 học sinh, 3/7 là nam. Số học sinh nam là:", options: ["15", "20", "5", "21"], correct: 0, exp: "35 x 3/7 = (35:7) x 3 = 15 học sinh." },
+    { q: "1/4 thế kỷ = ... năm. Số cần điền là:", options: ["20", "25", "40", "50"], correct: 1, exp: "1 thế kỷ = 100 năm. 100 : 4 = 25 năm." },
+    { q: "Phân số nào dưới đây là phân số tối giản?", options: ["3/6", "5/10", "4/7", "8/12"], correct: 2, exp: "4 và 7 không cùng chia hết cho số nào ngoài 1." },
+    { q: "Số thích hợp điền vào chỗ chấm: 2/3 = .../9 là:", options: ["4", "5", "6", "7"], correct: 2, exp: "Mẫu số 3 x 3 = 9, nên tử số 2 x 3 = 6." },
+    { q: "Số chia hết cho cả 2 và 5 là số có tận cùng là:", options: ["2", "5", "0", "Cả 2 và 5"], correct: 2, exp: "Số chia hết cho 2 (chẵn) và chia hết cho 5 (tận cùng 0, 5) thì phải tận cùng là 0." },
+    { q: "Số 450 chia hết cho:", options: ["2, 3, 5, 9", "Chỉ 2 và 5", "Chỉ 3 và 9", "Chỉ 5 và 9"], correct: 0, exp: "Tận cùng là 0 (chia hết 2,5). Tổng chữ số 4+5+0=9 (chia hết 3,9)." },
+    { q: "Giá trị của biểu thức 5/2 - 1/3 x 3/2 là:", options: ["13/4", "2", "3/2", "1"], correct: 1, exp: "Thực hiện nhân trước: 1/3 x 3/2 = 1/2. Sau đó: 5/2 - 1/2 = 4/2 = 2." },
+    { q: "Mẹ hơn con 28 tuổi. Tổng số tuổi là 46. Tuổi con là:", options: ["9", "10", "37", "18"], correct: 0, exp: "Tuổi con = (46 - 28) : 2 = 9 tuổi." },
+    { q: "2 giờ 15 phút = ... phút. Số cần điền là:", options: ["215", "135", "150", "120"], correct: 1, exp: "2 giờ = 120 phút. 120 + 15 = 135 phút." },
+    { q: "1/2 m = ... cm. Số cần điền là:", options: ["50", "5", "500", "20"], correct: 0, exp: "1 m = 100 cm. 100 : 2 = 50 cm." },
+    { q: "Chu vi hình vuông là 24cm. Diện tích hình vuông là:", options: ["36 cm²", "48 cm²", "24 cm²", "16 cm²"], correct: 0, exp: "Cạnh = 24 : 4 = 6cm. Diện tích = 6 x 6 = 36 cm²." },
+    { q: "Kết quả phép tính 1 000 000 - 99 999 là:", options: ["1", "900 001", "90 001", "900 000"], correct: 1, exp: "Đặt tính rồi tính: 1 000 000 - 99 999 = 900 001." },
+    { q: "Tìm x, biết: x - 3/4 = 1/2", options: ["1/4", "5/4", "4/6", "1"], correct: 1, exp: "x = 1/2 + 3/4 = 2/4 + 3/4 = 5/4." },
+    { q: "Tìm x, biết: x : 2/5 = 10", options: ["4", "25", "20", "5"], correct: 0, exp: "x = 10 x 2/5 = 20/5 = 4." },
+    { q: "Nửa chu vi mảnh đất là 50m. Chiều dài hơn chiều rộng 10m. Chiều rộng là:", options: ["30m", "20m", "40m", "15m"], correct: 1, exp: "Nửa chu vi là Tổng. Chiều rộng = (50 - 10) : 2 = 20m." },
+    { q: "Diện tích mảnh đất ở câu 33 là:", options: ["600 m²", "500 m²", "800 m²", "150 m²"], correct: 0, exp: "Chiều rộng 20m, chiều dài 30m. Diện tích = 30 x 20 = 600 m²." },
+    { q: "4 tạ 5 kg = ... kg. Số cần điền là:", options: ["45", "405", "450", "4005"], correct: 1, exp: "4 tạ = 400kg. 400 + 5 = 405kg." },
+    { q: "Phân số bé nhất trong các phân số 5/2, 1/3, 4/5, 7/6 là:", options: ["5/2", "1/3", "4/5", "7/6"], correct: 1, exp: "1/3 bé hơn 1/2. Các phân số còn lại đều lớn hơn 1/2 hoặc lớn hơn 1." },
+    { q: "Hai đường chéo của hình thoi có tính chất:", options: ["Bằng nhau", "Vuông góc và cắt nhau tại trung điểm", "Song song", "Không cắt nhau"], correct: 1, exp: "Đây là tính chất cơ bản của hình thoi." },
+    { q: "3/8 tấm vải dài 15m. Cả tấm vải dài:", options: ["40m", "24m", "30m", "45m"], correct: 0, exp: "Độ dài tấm vải = 15 : 3 x 8 = 40m." },
+    { q: "Kết quả của 2/5 x 5/2 là:", options: ["10/10", "1", "Cả A và B đúng", "0"], correct: 2, exp: "2/5 x 5/2 = 10/10 = 1." },
+    { q: "Hình bình hành có hai cặp cạnh đối diện:", options: ["Vuông góc", "Song song và bằng nhau", "Không bằng nhau", "Cắt nhau"], correct: 1, exp: "Theo định nghĩa hình bình hành." }
+];
+
+function renderQuiz() {
+    const container = document.getElementById('questions-container');
+    quizData.forEach((item, index) => {
+        const qDiv = document.createElement('div');
+        qDiv.className = 'question-card';
+        qDiv.id = `q-card-${index}`;
+        
+        let optionsHtml = '';
+        item.options.forEach((opt, optIdx) => {
+            optionsHtml += `
+                <label class="option" id="label-${index}-${optIdx}">
+                    <input type="radio" name="q${index}" value="${optIdx}">
+                    ${opt}
+                </label>
+            `;
+        });
+
+        qDiv.innerHTML = `
+            <div class="question-text">Câu ${index + 1}: ${item.q}</div>
+            <div class="options">${optionsHtml}</div>
+            <div class="explanation" id="exp-${index}">
+                <strong>Giải thích:</strong> ${item.exp}
+            </div>
+        `;
+        container.appendChild(qDiv);
+    });
+}
+
+function submitQuiz() {
+    let score = 0;
+    quizData.forEach((item, index) => {
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+        const expDiv = document.getElementById(`exp-${index}`);
+        expDiv.style.display = 'block';
+
+        if (selected) {
+            const val = parseInt(selected.value);
+            if (val === item.correct) {
+                score++;
+                document.getElementById(`label-${index}-${val}`).classList.add('correct-bg');
+            } else {
+                document.getElementById(`label-${index}-${val}`).classList.add('incorrect-bg');
+                document.getElementById(`label-${index}-${item.correct}`).classList.add('correct-bg');
+            }
+        } else {
+            // No answer selected
+            document.getElementById(`label-${index}-${item.correct}`).classList.add('correct-bg');
+        }
+    });
+
+    const resultSection = document.getElementById('result-section');
+    resultSection.style.display = 'block';
+    document.getElementById('score-text').innerText = `Kết quả của bé: ${score} / ${quizData.length} câu đúng!`;
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+
+renderQuiz();
+</script>
+
+</body>
+</html>
